@@ -6,6 +6,7 @@ import com.leo.cse.log.AppLogger;
 import com.leo.cse.backend.profile.model.NormalProfile;
 import com.leo.cse.backend.profile.model.PlusProfile;
 import com.leo.cse.backend.profile.model.Profile;
+import com.leo.cse.backend.profile.model.KageProfile;
 import com.leo.cse.backend.profile.exceptions.ProfileFieldException;
 import com.leo.cse.dto.factory.ProfileFactory;
 import com.leo.cse.backend.profile.undo.ProfileEdit;
@@ -81,6 +82,54 @@ public class ProfileManager {
         return currentProfile instanceof PlusProfile;
     }
 
+    public boolean isKageProfile() {
+        return currentProfile instanceof KageProfile;
+    }
+
+    public ProfileFormat getCurrentFormat() {
+        return hasProfile() ? currentProfile.getFormat() : ProfileFormat.UNKNOWN;
+    }
+
+    public Profile.Kind getCurrentKind() {
+        return hasProfile() ? currentProfile.getKind() : Profile.Kind.SAVE;
+    }
+
+    public boolean isConvertible() {
+        if (!hasProfile()) {
+            return false;
+        }
+        final ProfileFormat format = currentProfile.getFormat();
+        return format == ProfileFormat.FREEWARE || format == ProfileFormat.LEGACY_PLUS;
+    }
+
+    public boolean hasSaveEventFlag() {
+        return hasProfile() && currentProfile.hasSaveEventFlag();
+    }
+
+    public int getWeaponCount() {
+        return hasProfile() ? currentProfile.getWeaponCount() : 0;
+    }
+
+    public int getItemCount() {
+        return hasProfile() ? currentProfile.getItemCount() : 0;
+    }
+
+    public int getWarpCount() {
+        return hasProfile() ? currentProfile.getWarpCount() : 0;
+    }
+
+    public int getEquipmentCount() {
+        return hasProfile() ? currentProfile.getEquipmentCount() : 0;
+    }
+
+    public int getFlagCount() {
+        return hasProfile() ? currentProfile.getFlagCount() : 0;
+    }
+
+    public int getMapFlagCount() {
+        return hasProfile() ? currentProfile.getMapFlagCount() : 0;
+    }
+
     public boolean isModified() {
         if (!hasProfile()) {
             return false;
@@ -110,19 +159,49 @@ public class ProfileManager {
     }
 
     public void loadProfile(final File file, Consumer<Profile> callback) {
+        loadProfile(file, callback, null);
+    }
+
+    public void loadProfile(final File file, Consumer<Profile> callback, Consumer<Exception> onError) {
         new IndeterminateTask<Profile>() {
+            private Exception error;
+
             @Override
-            protected Profile doInBackground() throws Exception {
-                final Profile profile = ProfileFactory.fromFile(file);
-                mci = MCIFactory.fromProfile(profile);
-                return profile;
+            protected Profile doInBackground() {
+                try {
+                    final Profile profile = ProfileFactory.fromFile(file);
+                    if (profile.getKind() != Profile.Kind.SAVE) {
+                        throw new IllegalArgumentException(
+                                "Save.dat is a settings document and is edited in its own dialog");
+                    }
+                    mci = MCIFactory.fromProfile(profile);
+                    return profile;
+                } catch (Exception e) {
+                    error = e;
+                    return null;
+                }
             }
 
             @Override
             protected void onPostExecute(Profile profile) {
+                if (profile == null) {
+                    final Exception failure = error != null
+                            ? error
+                            : new IllegalStateException("Profile loading failed");
+                    AppLogger.error("Profile loading failed: " + file, failure);
+                    if (onError != null) {
+                        onError.accept(failure);
+                    }
+                    return;
+                }
                 onProfileCreated(profile, file, callback);
             }
         }.execute();
+    }
+
+    public void applyLoadedProfile(final File file, final Profile profile, final MCI mci, Consumer<Profile> callback) {
+        this.mci = mci;
+        onProfileCreated(profile, file, callback);
     }
 
     private void onProfileCreated(Profile profile, File file, Consumer<Profile> callback) {
@@ -150,12 +229,17 @@ public class ProfileManager {
             return false;
         }
 
-        this.file = file;
-
-        final byte[] data = currentProfile.getData();
+        final byte[] data;
+        try {
+            data = currentProfile.serialize();
+        } catch (RuntimeException e) {
+            AppLogger.error("Error while serializing profile!", e);
+            return false;
+        }
 
         final Path backupPath;
-        if (file.exists()) {
+        final boolean existed = file.exists();
+        if (existed) {
             backupPath = backup(file); // back up file just in case
         } else {
             file.createNewFile(); // create file to write to
@@ -168,10 +252,13 @@ public class ProfileManager {
             AppLogger.error("Error while saving profile!", e);
             if (backupPath != null) {
                 restore(file, backupPath);
+            } else if (!existed) {
+                file.delete();
             }
             return false;
         }
 
+        this.file = file;
         isModified = false;
 
         notifyListeners(ProfileStateEvent.SAVED);
@@ -201,12 +288,16 @@ public class ProfileManager {
     }
 
     public boolean convert(File file) throws ProfileFieldException {
+        if (!isConvertible()) {
+            return false;
+        }
+
         final Profile profile = new ProfileConverterFactory()
                 .create(currentProfile)
                 .convert();
 
         try (FileOutputStream fos = new FileOutputStream(file)) {
-            fos.write(profile.getData());
+            fos.write(profile.serialize());
         } catch (Exception e) {
             AppLogger.error("Error while converting profile!", e);
             return false;

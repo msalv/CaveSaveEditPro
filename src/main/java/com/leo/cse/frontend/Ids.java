@@ -49,6 +49,18 @@ public class Ids {
     public final static int OPTION_HELP_CHECK_UPDATES = 28;
     public final static int OPTION_HELP_ABOUT = 29;
 
+    // --- Save.dat Menu Bar --- //
+    public final static int MENU_SAVE_DATA_FILE = 30;
+
+    // --- Save.dat Menu Options --- //
+    public final static int OPTION_SAVE_DATA_FILE_OPEN = 31;
+    public final static int OPTION_SAVE_DATA_FILE_SAVE = 32;
+    public final static int OPTION_SAVE_DATA_FILE_SAVE_AS = 33;
+    public final static int OPTION_SAVE_DATA_FILE_CLOSE = 34;
+
+    // --- Tools Menu Options --- //
+    public final static int OPTION_TOOLS_SAVE_DATA = 35;
+
     // --- Tabs --- //
     public final static int TAB_WELCOME_PAGE = -1;
     public final static int TAB_GENERAL = 0;

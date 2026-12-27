@@ -132,7 +132,8 @@ public class MapFlagsPage extends JContainer implements
 
         final MCI mci = profileManager.getCurrentMCI();
 
-        for (int i = 0; i < MapFlag.FLAGS_COUNT; ++i) {
+        final int flagsCount = profileManager.getMapFlagCount();
+        for (int i = 0; i < flagsCount; ++i) {
             final String desc = MapFlag.getDescription(mci, gameResourcesManager, i);
             final boolean value = Boolean.TRUE.equals(profileManager.getField(ProfileFields.FIELD_MAP_FLAGS, i));
             dataSet.add(new MapFlag(i, desc, value), i);

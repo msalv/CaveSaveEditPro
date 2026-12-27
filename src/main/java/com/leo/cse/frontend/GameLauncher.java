@@ -19,8 +19,24 @@ public class GameLauncher {
     }
 
     public void launch() {
-        if (resourcesManager.isCurrentModePlus()) {
+        if (resourcesManager.isKageMode()) {
+            launchKage();
+        } else if (resourcesManager.isCurrentModePlus()) {
             launchPlus();
+        } else {
+            launchDefault();
+        }
+    }
+
+    private void launchKage() {
+        final String gamePath = resourcesManager.getPlusGamePath();
+        if (gamePath == null) {
+            launchDefault();
+            return;
+        }
+        final File exe = new File(gamePath + File.separator + "CaveStory+.exe");
+        if (exe.isFile()) {
+            launchExePlus(gamePath);
         } else {
             launchDefault();
         }

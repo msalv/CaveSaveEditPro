@@ -43,7 +43,7 @@ class FileOptionsMenuBuilder extends OptionsMenuItemsBuilder {
         final String convertOptionTitle = profileManager.isCurrentProfilePlus()
                 ? "Convert to Cave Story File..."
                 : "Convert to Cave Story+ File...";
-        options.add(new OptionsMenu.Option(Ids.OPTION_FILE_CONVERT, null, convertOptionTitle, profileManager.hasProfile()));
+        options.add(new OptionsMenu.Option(Ids.OPTION_FILE_CONVERT, null, convertOptionTitle, profileManager.isConvertible()));
 
         options.add(new OptionsMenu.Option(Ids.OPTION_SETTINGS, Resources.getMenuIcon(Ids.ICON_MENU_SETTINGS), "Settings"));
         options.add(new OptionsMenu.Option(Ids.OPTION_EXIT, null, "Exit", "Esc"));

@@ -30,8 +30,6 @@ import javax.swing.ListCellRenderer;
 import javax.swing.border.EmptyBorder;
 
 public class WeaponSelectionDialog {
-    private final static int ITEMS_COUNT = 7;
-
     private final Weapon initialSelection;
     private final int position;
 
@@ -70,7 +68,8 @@ public class WeaponSelectionDialog {
         final List<Weapon> items = factory.createAll();
 
         final Set<Integer> unavailable = new HashSet<>();
-        for (int i = 0; i < ITEMS_COUNT; ++i) {
+        final int weaponCount = profileManager.getWeaponCount();
+        for (int i = 0; i < weaponCount; ++i) {
             final int itemId = profileManager.getIntField(ProfileFields.FIELD_WEAPON_IDS, i);
             if (itemId != 0 && itemId != initialSelection.id) {
                 unavailable.add(itemId);

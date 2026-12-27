@@ -57,6 +57,9 @@ public class GameResourcesManager {
 
     public String getPlusGamePath() {
         try {
+            if (resources != null && resources.getGameRoot() != null) {
+                return resources.getGameRoot().getAbsolutePath();
+            }
             return (currentFile != null)
                     ? FileUtils.getBaseFolder(currentFile).getParentFile().getParentFile().getAbsolutePath()
                     : null;
@@ -145,12 +148,17 @@ public class GameResourcesManager {
         return resources instanceof PlusGameResources;
     }
 
+    public boolean isKageMode() {
+        return resources instanceof KageGameResources;
+    }
+
     /**
      * Checks if NPC files will be loaded.
      *
      * @return <code>true</code> if will be loaded, <code>false</code> otherwise.
      */
     public boolean shouldLoadNpc() {
-        return Config.getBoolean(Config.KEY_LOAD_NPCS, true);
+        return Config.getBoolean(Config.KEY_LOAD_NPCS, true)
+                && (resources == null || resources.supportsNpcSprites());
     }
 }

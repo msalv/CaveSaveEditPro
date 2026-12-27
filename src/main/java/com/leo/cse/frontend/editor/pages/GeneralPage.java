@@ -220,7 +220,8 @@ public class GeneralPage extends JContainer implements
 
         final String[] files = {
                 "\u2022 Cave Story (freeware) - Doukutsu.exe",
-                "\u2022 Cave Story+ - stage.tbl",
+                "\u2022 Cave Story+ (2011) - stage.tbl",
+                "\u2022 Cave Story+ (2026) - CaveStory+.exe",
                 "\u2022 NXEngine/NXEngine-evo - stage.dat",
                 "\u2022 Doukutsu-rs/CSE2E - mrmap.bin"
         };

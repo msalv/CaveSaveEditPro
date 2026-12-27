@@ -49,9 +49,6 @@ public class InventoryPage extends VerticalLayout implements
         ProfileStateChangeListener,
         OnGameResourcesLoadingStateChangeListener {
 
-    private final static int WEAPONS_COUNT = 7;
-    private final static int ITEMS_COUNT = 30;
-
     private final List<WeaponComponent> weaponComponents = new ArrayList<>();
     private final List<InventoryItemComponent> itemsComponents = new ArrayList<>();
     private final Map<Integer, LabeledCheckBox> flagsComponents = new HashMap<>();
@@ -112,7 +109,7 @@ public class InventoryPage extends VerticalLayout implements
             }
         };
 
-        for (int i = 0; i < WEAPONS_COUNT; i++) {
+        for (int i = 0; i < profileManager.getWeaponCount(); i++) {
             final WeaponComponent comp = new WeaponComponent();
             comp.setOnCheckedStateListener(changedListener);
             comp.setComponentController(new WeaponComponentController(i));
@@ -129,7 +126,7 @@ public class InventoryPage extends VerticalLayout implements
         grid.setHorizontalGap(5);
         grid.setVerticalGap(6);
 
-        for (int i = 0; i < ITEMS_COUNT; i++) {
+        for (int i = 0; i < profileManager.getItemCount(); i++) {
             final InventoryItemComponent comp = new InventoryItemComponent();
             comp.setMinimumSize(new Dimension(Integer.MAX_VALUE, 61));
             comp.setText("Add Item");

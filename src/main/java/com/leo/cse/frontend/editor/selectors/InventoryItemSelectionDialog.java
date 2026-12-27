@@ -30,8 +30,6 @@ import javax.swing.ListCellRenderer;
 import javax.swing.border.EmptyBorder;
 
 public class InventoryItemSelectionDialog {
-    private final static int ITEMS_COUNT = 30;
-
     private final InventoryItem initialSelection;
     private final int position;
 
@@ -70,7 +68,8 @@ public class InventoryItemSelectionDialog {
         final List<InventoryItem> items = factory.createAll();
 
         final Set<Integer> unavailable = new HashSet<>();
-        for (int i = 0; i < ITEMS_COUNT; ++i) {
+        final int itemCount = profileManager.getItemCount();
+        for (int i = 0; i < itemCount; ++i) {
             final int itemId = profileManager.getIntField(ProfileFields.FIELD_ITEMS, i);
             if (itemId != 0 && itemId != initialSelection.id) {
                 unavailable.add(itemId);

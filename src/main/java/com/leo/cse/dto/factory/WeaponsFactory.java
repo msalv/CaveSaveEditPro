@@ -43,7 +43,8 @@ public class WeaponsFactory {
 
     public List<Weapon> createList() {
         final List<Weapon> weapons = new ArrayList<>();
-        for (int i = 0; i < 7; i++) {
+        final int count = profileManager.getWeaponCount();
+        for (int i = 0; i < count; i++) {
             weapons.add(create(i));
         }
         return weapons;

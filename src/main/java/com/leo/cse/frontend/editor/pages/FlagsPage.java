@@ -155,7 +155,8 @@ public class FlagsPage extends JContainer implements ProfileStateChangeListener,
 
         final MCI mci = profileManager.getCurrentMCI();
 
-        for (int i = 0; i < Flag.FLAGS_COUNT; ++i) {
+        final int flagsCount = profileManager.getFlagCount();
+        for (int i = 0; i < flagsCount; ++i) {
             final String desc = Flag.getDescription(mci, i);
             if (shouldHideUndefinedFlags() && StringUtils.isNullOrEmpty(desc)) {
                 continue;

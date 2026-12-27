@@ -175,4 +175,26 @@ public class ProfileFields {
      * Best challenge/mod times. Slots 8+ don't have a "best time" index.
      */
     public static final String FIELD_BEST_MOD_TIMES = "best_mod_times";
+
+    // --- Cave Story+ 2026 (KAGE) global Save.dat fields --- //
+
+    /**
+     * Seasonal Art toggle from Save.dat. Stored in the game's "flags1"
+     * byte bitfield where bit 0 is inverted: set = disabled, clear = enabled.
+     * Other bits of the byte must be preserved.
+     */
+    public static final String FIELD_KAGE_SEASONAL_ART = "kage.seasonal_art";
+    public static final String FIELD_KAGE_MODERN_SPEED = "kage.modern_speed";
+    public static final String FIELD_KAGE_SHARED_HEALTH_BAR = "kage.shared_health_bar";
+    public static final String FIELD_KAGE_RUMBLE_ENABLED = "kage.rumble_enabled";
+    public static final String FIELD_KAGE_UNLOCK_NOTIFICATIONS = "kage.unlock_notifications";
+    public static final String FIELD_KAGE_DEVELOPER_MODE = "kage.developer_mode";
+    public static final String FIELD_KAGE_MUSIC_MODE = "kage.music_mode";
+    public static final String FIELD_KAGE_FRAMEBUFFER_SHADER = "kage.framebuffer_shader";
+    public static final String FIELD_KAGE_GRAPHICS = "kage.graphics";
+    public static final String FIELD_KAGE_OPTION_FLAGS1 = "kage.option_flags1";
+    public static final String FIELD_KAGE_COSTUME_UNLOCKS = "kage.costume_unlocks";
+    public static final String FIELD_KAGE_ARMS_OBTAINED = "kage.arms_obtained";
+    public static final String FIELD_KAGE_ITEMS_OBTAINED = "kage.items_obtained";
+    public static final String FIELD_KAGE_MUSIC_BITS = "kage.music_bits";
 }

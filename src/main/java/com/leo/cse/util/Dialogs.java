@@ -22,6 +22,14 @@ public class Dialogs {
 											T[] selections,
 											T initialSelection,
 											ListCellRenderer<T> listRender) {
+		return showSelectionDialog(null, title, selections, initialSelection, listRender);
+	}
+
+	public static <T> T showSelectionDialog(Component parentComponent,
+											String title,
+											T[] selections,
+											T initialSelection,
+											ListCellRenderer<T> listRender) {
 		final JList<T> list = new JList<>(selections);
 		if (listRender != null) {
 			list.setBackground(ThemeData.getBackgroundColor());
@@ -49,7 +57,7 @@ public class Dialogs {
 		});
 
 		final int option = JOptionPane.showConfirmDialog(
-				null,
+				parentComponent,
 				panel,
 				title,
 				JOptionPane.OK_CANCEL_OPTION,
@@ -63,7 +71,11 @@ public class Dialogs {
 	}
 
 	public static <T> T showSelectionDialog(String title, T[] selections, T initialSelection) {
-		return showSelectionDialog(title, selections, initialSelection, null);
+		return showSelectionDialog(null, title, selections, initialSelection, null);
+	}
+
+	public static <T> T showSelectionDialog(Component parentComponent, String title, T[] selections, T initialSelection) {
+		return showSelectionDialog(parentComponent, title, selections, initialSelection, null);
 	}
 
 	public static File openFileChooser(

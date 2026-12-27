@@ -2,6 +2,7 @@ package com.leo.cse.backend.profile.model;
 
 import com.leo.cse.backend.BytesReaderWriter;
 import com.leo.cse.backend.profile.ProfileFields;
+import com.leo.cse.backend.profile.ProfileFormat;
 import com.leo.cse.backend.profile.ProfilePointers;
 import com.leo.cse.backend.profile.exceptions.ProfileFieldException;
 import com.leo.cse.backend.profile.fields.BooleanArrayField;
@@ -76,6 +77,11 @@ public class PlusProfile extends Profile {
     @Override
     protected Map<String, ProfileField> getFields() {
         return slots.get(currentSlot.get());
+    }
+
+    @Override
+    public ProfileFormat getFormat() {
+        return ProfileFormat.LEGACY_PLUS;
     }
 
     @Override

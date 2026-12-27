@@ -10,8 +10,10 @@ import static com.leo.cse.frontend.ui.layout.constraints.ConstraintsUtils.topRig
 
 import com.leo.cse.backend.exe.GameResourcesLoadingState;
 import com.leo.cse.backend.exe.OnGameResourcesLoadingStateChangeListener;
+import com.leo.cse.backend.profile.ProfileFormat;
 import com.leo.cse.backend.profile.ProfileManager;
 import com.leo.cse.backend.res.GameResourcesManager;
+import com.leo.cse.dto.factory.ProfileFactory;
 import com.leo.cse.frontend.Config;
 import com.leo.cse.frontend.Resources;
 import com.leo.cse.frontend.editor.SaveEditorController;
@@ -185,7 +187,8 @@ public class WelcomePage extends StackLayout implements OnGameResourcesLoadingSt
 
         final String[] files = {
                 "\u2022 Cave Story (freeware) - Doukutsu.exe",
-                "\u2022 Cave Story+ - stage.tbl",
+                "\u2022 Cave Story+ (2011) - stage.tbl",
+                "\u2022 Cave Story+ (2026) - CaveStory+.exe",
                 "\u2022 NXEngine/NXEngine-evo - stage.dat",
                 "\u2022 Doukutsu-rs/CSE2E - mrmap.bin"
         };
@@ -229,11 +232,7 @@ public class WelcomePage extends StackLayout implements OnGameResourcesLoadingSt
             final String path = Config.get(Config.KEY_LAST_PROFILE, "");
             final File file = new File(path);
             if (file.exists()) {
-                try {
-                    profileManager.loadProfile(file, null);
-                } catch (Exception e) {
-                    AppLogger.error("Unable to load recent profile: " + file, e);
-                }
+                controller.openRecentProfile(file, this);
             } else {
                 JOptionPane.showMessageDialog(
                         this,
@@ -281,7 +280,20 @@ public class WelcomePage extends StackLayout implements OnGameResourcesLoadingSt
     private void bind() {
         backButton.setVisible(profileManager.hasProfile());
 
-        final String recentProfilePath = Config.get(Config.KEY_LAST_PROFILE, "");
+        String recentProfilePath = Config.get(Config.KEY_LAST_PROFILE, "");
+        if (!recentProfilePath.isEmpty()) {
+            final File recentFile = new File(recentProfilePath);
+            if (recentFile.isFile()) {
+                try {
+                    if (ProfileFactory.detectFormat(recentFile) == ProfileFormat.KAGE_GLOBAL) {
+                        Config.remove(Config.KEY_LAST_PROFILE);
+                        recentProfilePath = "";
+                    }
+                } catch (Exception e) {
+                    AppLogger.error("Unable to check recent profile: " + recentFile, e);
+                }
+            }
+        }
         recentProfileBlock.setRecentFilePath(recentProfilePath);
 
         if (!profileManager.hasProfile()) {
