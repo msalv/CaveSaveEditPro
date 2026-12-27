@@ -120,7 +120,11 @@ abstract public class GameResourcesLoader {
     protected abstract File getDataDirectory(File base);
 
     protected File correctFile(File file) {
-        return file;
+        if (file.exists()) {
+            return file;
+        }
+        final File resolved = FileUtils.newFile(file.getAbsolutePath());
+        return resolved.exists() ? resolved : file;
     }
 
     protected abstract GameResources build();

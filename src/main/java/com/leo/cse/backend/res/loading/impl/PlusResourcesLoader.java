@@ -30,19 +30,28 @@ public class PlusResourcesLoader extends GameResourcesLoader {
         if (file.exists()) {
             return file;
         }
+        final File resolved = FileUtils.newFile(file.getAbsolutePath());
+        if (resolved.exists()) {
+            return resolved;
+        }
         String name = file.getName();
         final String parent = file.getParentFile().getName();
         if ("Stage".equalsIgnoreCase(parent)) {
             name = "Stage" + File.separator + name;
         }
-        if ("Npc".equals(parent)) {
+        if ("Npc".equalsIgnoreCase(parent)) {
             name = "Npc" + File.separator + name;
         }
         final File base = FileUtils.getBaseFolder(file);
         if (base == null) {
             return null;
         }
-        return new File(base + File.separator + name);
+        final File fallback = new File(base + File.separator + name);
+        if (fallback.exists()) {
+            return fallback;
+        }
+        final File resolvedFallback = FileUtils.newFile(fallback.getAbsolutePath());
+        return resolvedFallback.exists() ? resolvedFallback : fallback;
     }
 
     @Override
