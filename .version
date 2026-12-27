@@ -1,5 +1,8 @@
-5.0.0
-RELEASE 5.0.0:
-- Complete rewrite and refactoring
-- CaveStory+ tab
-- Bug fixes and new features
+5.1.0
+RELEASE 5.1.0:
+- Open and edit Profile-StoryMode-<slot>.dat save slots: character position, health, weapons, items, flags, maps, warps, and difficulty.
+- Edit Save.dat via Tools → Edit Save.dat... or File → Open...: global game options, unlocked costumes and items, and the best-ending flag.
+- Load Cave Story+ (2026) game resources from CaveStory+.exe or data/Setting.json to display map names and map graphics.
+- Opening unsupported service files (Profile.dat and converted legacy save slots) now shows a clear explanation instead of corrupting them.
+- Resolved resource loading failure on case-sensitive filesystems
+- Cave Story (freeware) and Cave Story+ (2011) saves continue to work as before; unknown data in the new saves is preserved untouched

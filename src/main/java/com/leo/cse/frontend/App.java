@@ -26,7 +26,7 @@ import javax.swing.UIManager;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class App {
-    public static final Version VERSION = new Version("5.0.0");
+    public static final Version VERSION = new Version("5.1.0");
 
     private MainFrame mainFrame;
     private LoadFrame loadFrame;

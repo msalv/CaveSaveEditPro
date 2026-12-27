@@ -1,4 +1,4 @@
-# CaveSaveEdit Pro 5.0
+# CaveSaveEdit Pro 5.1
 Save files editor for Cave Story and Cave Story+
 
 Improved and refactored fork of CaveSaveEdit by [@Leo40Story](https://github.com/Leo40Git)
@@ -17,12 +17,12 @@ Improved and refactored fork of CaveSaveEdit by [@Leo40Story](https://github.com
 There are two ways to install the application.
 
 1. Download installer for your platform
-    - Windows: [CaveSaveEditPro-v5.0.0-Installer-win.exe](https://github.com/msalv/CaveSaveEditPro/releases/download/v5.0.0/CaveSaveEditPro-v5.0.0-Installer-win.exe)
-    - macOS: [CaveSaveEditPro-v5.0.0-mac.dmg](https://github.com/msalv/CaveSaveEditPro/releases/download/v5.0.0/CaveSaveEditPro-v5.0.0-mac.dmg)
+    - Windows: [CaveSaveEditPro-v5.1.0-Installer-win.exe](https://github.com/msalv/CaveSaveEditPro/releases/download/v5.1.0/CaveSaveEditPro-v5.1.0-Installer-win.exe)
+    - macOS: [CaveSaveEditPro-v5.1.0-mac.dmg](https://github.com/msalv/CaveSaveEditPro/releases/download/v5.1.0/CaveSaveEditPro-v5.1.0-mac.dmg)
 
 2. Download JAR-file for any platfrom
     - Make sure that [Java](https://www.java.com/en/download/) is installed using command line: `java --version`
-    - Download JAR-file: [CaveSaveEdit.jar](https://github.com/msalv/CaveSaveEditPro/releases/download/v5.0.0/CaveSaveEdit.jar)
+    - Download JAR-file: [CaveSaveEdit.jar](https://github.com/msalv/CaveSaveEditPro/releases/download/v5.1.0/CaveSaveEdit.jar)
     - Run `java -jar CaveSaveEdit.jar` to launch the application
 
 # How to Compile
@@ -42,7 +42,7 @@ Windows (`.exe`):
 ```powershell
 jpackage `
     --type exe `
-    --app-version 5.0.0 `
+    --app-version 5.1.0 `
     --copyright msalv `
     --description "Save files editor for Cave Story and Cave Story+" `
     --icon src/main/resources/appicon.ico `
@@ -51,8 +51,9 @@ jpackage `
     --about-url https://github.com/msalv/CaveSaveEditPro `
     --win-dir-chooser `
     --win-shortcut `
+    --input build/libs `
+    --main-jar CaveSaveEdit.jar `
     --main-class com.leo.cse.frontend.CaveSaveEdit `
-    --main-jar build/libs/CaveSaveEdit.jar `
     --dest exe
 ```
 
@@ -61,15 +62,16 @@ macOS (`.dmg`):
 ```bash
 jpackage \
     --type dmg \
-    --app-version 5.0.0 \
+    --app-version 5.1.0 \
     --copyright msalv \
     --description "Save files editor for Cave Story and Cave Story+" \
     --icon src/main/resources/appicon.icns \
     --name "CaveSaveEdit Pro" \
     --vendor kirillius.org \
     --about-url https://github.com/msalv/CaveSaveEditPro \
+    --input build/libs \
+    --main-jar CaveSaveEdit.jar \
     --main-class com.leo.cse.frontend.CaveSaveEdit \
-    --main-jar build/libs/CaveSaveEdit.jar \
     --dest dmg \
     --mac-package-identifier CaveSaveEditPro \
     --mac-package-name "CaveSaveEdit Pro" \
