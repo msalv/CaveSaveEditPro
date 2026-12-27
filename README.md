@@ -27,6 +27,8 @@ There are two ways to install the application.
 
 # How to Compile
 
+The Gradle wrapper is 9.9.4 and requires **JDK 17+** to run. The compiled classes still target Java 8, so the built jar can be run on Java 8+.
+
 1. Run `./gradlew jar` to build CaveSaveEdit.jar file.
 2. CaveSaveEdit.jar would compile to `./build/libs` directory.
 3. Run `java -jar CaveSaveEdit.jar` to launch the application.
