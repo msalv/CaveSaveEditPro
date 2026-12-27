@@ -31,6 +31,53 @@ There are two ways to install the application.
 2. CaveSaveEdit.jar would compile to `./build/libs` directory.
 3. Run `java -jar CaveSaveEdit.jar` to launch the application.
 
+## Building Installers
+
+Native installers can be packaged from the built jar with `jpackage` (requires JDK 14+, must be run on the target OS). Run the commands from the repository root after building the jar.
+
+Windows (`.exe`):
+
+```powershell
+jpackage `
+    --type exe `
+    --app-version 5.0.0 `
+    --copyright msalv `
+    --description "Save files editor for Cave Story and Cave Story+" `
+    --icon src/main/resources/appicon.ico `
+    --name "CaveSaveEdit Pro" `
+    --vendor kirillius.org `
+    --about-url https://github.com/msalv/CaveSaveEditPro `
+    --win-dir-chooser `
+    --win-shortcut `
+    --main-class com.leo.cse.frontend.CaveSaveEdit `
+    --main-jar build/libs/CaveSaveEdit.jar `
+    --dest exe
+```
+
+macOS (`.dmg`):
+
+```bash
+jpackage \
+    --type dmg \
+    --app-version 5.0.0 \
+    --copyright msalv \
+    --description "Save files editor for Cave Story and Cave Story+" \
+    --icon src/main/resources/appicon.icns \
+    --name "CaveSaveEdit Pro" \
+    --vendor kirillius.org \
+    --about-url https://github.com/msalv/CaveSaveEditPro \
+    --main-class com.leo.cse.frontend.CaveSaveEdit \
+    --main-jar build/libs/CaveSaveEdit.jar \
+    --dest dmg \
+    --mac-package-identifier CaveSaveEditPro \
+    --mac-package-name "CaveSaveEdit Pro" \
+    --mac-sign \
+    --mac-signing-keychain <path-to-keychain> \
+    --mac-signing-key-user-name "<signing-key-user-name>"
+```
+
+The output is written to `exe/` or `dmg/` respectively. The macOS signing options are placeholders: provide real values, or remove `--mac-sign`, `--mac-signing-keychain` and `--mac-signing-key-user-name` to build an unsigned installer. Keep `--app-version` in sync with `App.VERSION`.
+
 # How to Use
 
 ### 1. Open Profile.dat

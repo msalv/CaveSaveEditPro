@@ -274,11 +274,9 @@ abstract public class GameResources {
         if (key == null) {
             return null;
         }
-        if (key.exists()) {
-            key = FileUtils.newFile(key.getAbsolutePath());
-        }
-        if (imageMap.containsKey(key)) {
-            return imageMap.get(key);
+        final File resolvedKey = FileUtils.newFile(key.getAbsolutePath());
+        if (imageMap.containsKey(resolvedKey)) {
+            return imageMap.get(resolvedKey);
         }
         AppLogger.error(String.format("Key not found for getImage: %s", key));
         return null;
