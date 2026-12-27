@@ -22,7 +22,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class WarpsPage extends StackLayout implements ProfileStateChangeListener, OnGameResourcesLoadingStateChangeListener {
-    private static final int SLOTS_NUM = 7;
     private final List<WarpSlotComponent> components = new ArrayList<>();
 
     private final ProfileManager profileManager;
@@ -60,7 +59,8 @@ public class WarpsPage extends StackLayout implements ProfileStateChangeListener
         grid.setSpanCount(3);
         grid.setMaximumSize(new Dimension(542, Integer.MAX_VALUE));
 
-        for (int i = 0; i < SLOTS_NUM; i++) {
+        final int slots = profileManager.getWarpCount();
+        for (int i = 0; i < slots; i++) {
             final WarpSlotComponent comp = new WarpSlotComponent();
 
             final int position = i;

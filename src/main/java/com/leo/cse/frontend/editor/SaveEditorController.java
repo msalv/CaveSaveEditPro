@@ -1,13 +1,17 @@
 package com.leo.cse.frontend.editor;
 
 import com.leo.cse.util.async.IndeterminateAsyncTaskCallback;
+import com.leo.cse.util.async.IndeterminateTask;
 import com.leo.cse.backend.exe.ExePointers;
+import com.leo.cse.dto.factory.ProfileFactory;
 import com.leo.cse.dto.StartPoint;
 import com.leo.cse.log.AppLogger;
 import com.leo.cse.backend.profile.ProfileFields;
 import com.leo.cse.backend.profile.ProfileFlags;
+import com.leo.cse.backend.profile.ProfileFormat;
 import com.leo.cse.backend.profile.ProfileManager;
 import com.leo.cse.backend.profile.exceptions.ProfileFieldException;
+import com.leo.cse.backend.profile.model.Profile;
 import com.leo.cse.backend.res.GameResources;
 import com.leo.cse.backend.res.GameResourcesManager;
 import com.leo.cse.frontend.Config;
@@ -21,15 +25,19 @@ import com.leo.cse.frontend.dialogs.AboutDialog;
 import com.leo.cse.frontend.dialogs.PlusSlotsDialog;
 import com.leo.cse.frontend.dialogs.SettingsDialog;
 import com.leo.cse.frontend.dialogs.niku.NikuEditDialog;
+import com.leo.cse.frontend.dialogs.savedata.SaveDataEditDialog;
 import com.leo.cse.frontend.editor.selectors.SavePointsSelectionDialog;
 import com.leo.cse.util.Dialogs;
 
 import java.awt.Component;
 import java.awt.Frame;
+import java.awt.Window;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
@@ -38,14 +46,16 @@ public class SaveEditorController {
     private static final int FILTER_ID_TBL = 1;
     private static final int FILTER_ID_MRMAP = 2;
     private static final int FILTER_ID_NX = 3;
+    private static final int FILTER_ID_KAGE = 4;
 
-    private static final FileFilter[] MOD_FILE_FILTERS = new FileFilter[4];
+    private static final FileFilter[] MOD_FILE_FILTERS = new FileFilter[5];
 
     static {
         MOD_FILE_FILTERS[FILTER_ID_EXE] = new FileNameExtensionFilter("Executables (*.exe)", "exe");
-        MOD_FILE_FILTERS[FILTER_ID_TBL] = new StageTableFileFilter("CS+ stage table (stage.tbl)", "stage.tbl");
+        MOD_FILE_FILTERS[FILTER_ID_TBL] = new StageTableFileFilter("Cave Story+ (2011) stage table (stage.tbl)", "stage.tbl");
         MOD_FILE_FILTERS[FILTER_ID_MRMAP] = new StageTableFileFilter("Doukutsu-rs/CSE2E stage table (mrmap.bin)", "mrmap.bin");
         MOD_FILE_FILTERS[FILTER_ID_NX] = new StageTableFileFilter("NXEngine stage table (stage.dat)", "stage.dat");
+        MOD_FILE_FILTERS[FILTER_ID_KAGE] = new StageTableFileFilter("Cave Story+ (2026) data (Setting.json)", "Setting.json");
     }
 
     private final ProfileManager profileManager;
@@ -136,34 +146,96 @@ public class SaveEditorController {
     }
 
     public void openFile(Component parentComponent) {
-        if (profileManager.isModified() && showUnsavedChangesWarning(parentComponent)) {
-            return;
-        }
-
         final File file = openFileChooser(parentComponent);
 
         if (file == null || !file.exists()) {
             return;
         }
 
-        try {
-            profileManager.loadProfile(file, (profile) -> {
-                AppLogger.info(String.format("Loaded profile %s", profileManager.getCurrentFilePath()));
+        openProfileOrSaveData(file, parentComponent);
+    }
 
-                Config.set(Config.KEY_LAST_PROFILE, file.getAbsolutePath());
-                if (Config.get(Config.KEY_LAST_MOD, null) == null) {
-                    Config.set(Config.KEY_LAST_MOD, file.getAbsolutePath());
-                }
-            });
-        } catch (Exception e) {
-            AppLogger.error("Profile loading failed.", e);
-            JOptionPane.showMessageDialog(
-                    null,
-                    "An error occurred while loading the profile file:\n" + e,
-                    "Could not load profile file!",
-                    JOptionPane.ERROR_MESSAGE
-            );
+    public void openRecentProfile(File file, Component parentComponent) {
+        if (file == null || !file.exists()) {
+            return;
         }
+        openProfileOrSaveData(file, parentComponent);
+    }
+
+    private void openProfileOrSaveData(final File file, final Component parentComponent) {
+        new LoadFileTask(file) {
+            @Override
+            protected void onPostExecute(LoadResult result) {
+                handleLoadResult(result, parentComponent);
+            }
+        }.execute();
+    }
+
+    private void handleLoadResult(final LoadResult result, final Component parentComponent) {
+        if (result.error != null) {
+            showProfileLoadError(parentComponent, result.error);
+            return;
+        }
+
+        if (result.format == ProfileFormat.KAGE_GLOBAL) {
+            showSaveDataDialog(getParentFrame(parentComponent), parentComponent, result.file);
+            return;
+        }
+
+        if (profileManager.isModified() && showUnsavedChangesWarning(parentComponent)) {
+            return;
+        }
+
+        profileManager.applyLoadedProfile(result.file, result.profile, result.mci, (profile) -> {
+            AppLogger.info(String.format("Loaded profile %s", profileManager.getCurrentFilePath()));
+            rememberProfileFile(result.file);
+        });
+    }
+
+    private void showProfileLoadError(Component parentComponent, Exception e) {
+        AppLogger.error("Profile loading failed.", e);
+        JOptionPane.showMessageDialog(
+                parentComponent,
+                "An error occurred while loading the profile file:\n" + e,
+                "Could not load profile file!",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+
+    private static final class LoadResult {
+        final File file;
+        final ProfileFormat format;
+        final Profile profile;
+        final MCI mci;
+        final Exception error;
+
+        private LoadResult(File file, ProfileFormat format, Profile profile, MCI mci, Exception error) {
+            this.file = file;
+            this.format = format;
+            this.profile = profile;
+            this.mci = mci;
+            this.error = error;
+        }
+
+        static LoadResult global(File file, ProfileFormat format) {
+            return new LoadResult(file, format, null, null, null);
+        }
+
+        static LoadResult profile(File file, ProfileFormat format, Profile profile, MCI mci) {
+            return new LoadResult(file, format, profile, mci, null);
+        }
+
+        static LoadResult error(File file, Exception error) {
+            return new LoadResult(file, null, null, null, error);
+        }
+    }
+
+    private void rememberProfileFile(File file) {
+        if (profileManager.hasProfile()
+                && profileManager.getCurrentFormat() == ProfileFormat.KAGE_GLOBAL) {
+            return;
+        }
+        Config.set(Config.KEY_LAST_PROFILE, file.getAbsolutePath());
     }
 
     public void closeFile(Component parentComponent) {
@@ -251,18 +323,16 @@ public class SaveEditorController {
             return;
         }
 
-        profileManager.setField(ProfileFields.FIELD_FLAGS, ProfileFlags.SAVED, true);
+        if (profileManager.hasSaveEventFlag()) {
+            profileManager.setField(ProfileFields.FIELD_FLAGS, ProfileFlags.SAVED, true);
+        }
 
         try {
-            profileManager.saveCurrentProfile();
+            if (!profileManager.saveCurrentProfile()) {
+                showSaveProfileError(parentComponent, "Serialization or write failed; see the log for details.");
+            }
         } catch (IOException e1) {
-            AppLogger.error("Failed to save profile", e1);
-            JOptionPane.showMessageDialog(
-                    parentComponent,
-                    "An error occurred while saving the profile file:\n" + e1,
-                    "Could not save profile file",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            showSaveProfileError(parentComponent, String.valueOf(e1));
         }
     }
 
@@ -299,21 +369,29 @@ public class SaveEditorController {
             }
         }
 
-        profileManager.setField(ProfileFields.FIELD_FLAGS, ProfileFlags.SAVED, true);
+        if (profileManager.hasSaveEventFlag()) {
+            profileManager.setField(ProfileFields.FIELD_FLAGS, ProfileFlags.SAVED, true);
+        }
 
         try {
             if (profileManager.saveCurrentProfileAs(file)) {
-                Config.set(Config.KEY_LAST_PROFILE, file.getAbsolutePath());
+                rememberProfileFile(file);
+            } else {
+                showSaveProfileError(parentComponent, "Serialization or write failed; see the log for details.");
             }
         } catch (IOException e) {
-            AppLogger.error("Failed to save profile", e);
-            JOptionPane.showMessageDialog(
-                    null,
-                    "An error occurred while saving the profile file:\n" + e,
-                    "Could not save profile file",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            showSaveProfileError(parentComponent, String.valueOf(e));
         }
+    }
+
+    private void showSaveProfileError(Component parentComponent, String message) {
+        AppLogger.error("Failed to save profile: " + message);
+        JOptionPane.showMessageDialog(
+                parentComponent,
+                "An error occurred while saving the profile file:\n" + message,
+                "Could not save profile file",
+                JOptionPane.ERROR_MESSAGE
+        );
     }
 
     private void showNoProfileErrorMessage() {
@@ -328,6 +406,16 @@ public class SaveEditorController {
     public void convert(Component parentComponent) {
         if (!profileManager.hasProfile()) {
             showNoProfileErrorMessage();
+            return;
+        }
+
+        if (!profileManager.isConvertible()) {
+            JOptionPane.showMessageDialog(
+                    parentComponent,
+                    "Conversion is available only for Cave Story (freeware) and Cave Story+ (2011) profiles.",
+                    "Conversion is not supported",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
             return;
         }
 
@@ -360,7 +448,7 @@ public class SaveEditorController {
 
         try {
             if (profileManager.convert(file)) {
-                Config.set(Config.KEY_LAST_PROFILE, file.getAbsolutePath());
+                rememberProfileFile(file);
             }
         } catch (Exception e) {
             AppLogger.error("Failed to convert profile", e);
@@ -403,6 +491,23 @@ public class SaveEditorController {
 
     public void showAboutDialog(Frame parentFrame, Component parentComponent) {
         final AboutDialog dialog = new AboutDialog(parentFrame, parentComponent);
+        dialog.setVisible(true);
+        dialog.dispose();
+    }
+
+    private Frame getParentFrame(Component component) {
+        if (component instanceof Frame) {
+            return (Frame) component;
+        }
+        if (component == null) {
+            return null;
+        }
+        final Window window = SwingUtilities.getWindowAncestor(component);
+        return window instanceof Frame ? (Frame) window : null;
+    }
+
+    public void showSaveDataDialog(Frame parentFrame, Component parentComponent, File initialFile) {
+        final SaveDataEditDialog dialog = new SaveDataEditDialog(parentFrame, parentComponent, initialFile);
         dialog.setVisible(true);
         dialog.dispose();
     }
@@ -450,6 +555,30 @@ public class SaveEditorController {
         @Override
         public String getDescription() {
             return description;
+        }
+    }
+
+    private static abstract class LoadFileTask extends IndeterminateTask<LoadResult> {
+        private final File file;
+
+        public LoadFileTask(File file) {
+            this.file = file;
+        }
+
+        @Override
+        protected LoadResult doInBackground() {
+            try {
+                final byte[] data = Files.readAllBytes(file.toPath());
+                final ProfileFormat format = ProfileFactory.detectFormat(data);
+                if (format == ProfileFormat.KAGE_GLOBAL) {
+                    return LoadResult.global(file, format);
+                }
+                final Profile profile = ProfileFactory.fromBytes(data, format);
+                final MCI mci = MCIFactory.fromProfile(profile);
+                return LoadResult.profile(file, format, profile, mci);
+            } catch (Exception e) {
+                return LoadResult.error(file, e);
+            }
         }
     }
 }

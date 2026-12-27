@@ -3,8 +3,10 @@ package com.leo.cse.frontend;
 import com.leo.cse.util.async.IndeterminateAsyncTaskCallback;
 import com.leo.cse.log.AppLogger;
 import com.leo.cse.log.Log4JBackendLogger;
+import com.leo.cse.backend.profile.ProfileFormat;
 import com.leo.cse.backend.profile.ProfileManager;
 import com.leo.cse.backend.res.GameResourcesManager;
+import com.leo.cse.dto.factory.ProfileFactory;
 import com.leo.cse.frontend.frames.LoadFrame;
 import com.leo.cse.frontend.frames.MainFrame;
 import com.leo.cse.frontend.ui.ThemeData;
@@ -109,6 +111,12 @@ public class App {
                 final File file = new File(path);
                 if (file.exists()) {
                     try {
+                        final ProfileFormat format = ProfileFactory.detectFormat(file);
+                        if (format != ProfileFormat.KAGE_SAVE
+                                && format != ProfileFormat.FREEWARE
+                                && format != ProfileFormat.LEGACY_PLUS) {
+                            return;
+                        }
                         profileManager.loadProfile(file, (profile) -> autoloadGameResources());
                     } catch (Exception e) {
                         AppLogger.error("Unable to autoload recent profile: " + file, e);

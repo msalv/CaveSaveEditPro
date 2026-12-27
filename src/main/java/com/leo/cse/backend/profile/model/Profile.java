@@ -2,12 +2,19 @@ package com.leo.cse.backend.profile.model;
 
 import com.leo.cse.dto.StartPoint;
 import com.leo.cse.backend.profile.ProfileFields;
+import com.leo.cse.backend.profile.ProfileFormat;
+import com.leo.cse.backend.profile.ProfilePointers;
 import com.leo.cse.backend.profile.exceptions.ProfileFieldException;
 import com.leo.cse.backend.profile.fields.ProfileField;
 
 import java.util.Map;
 
 abstract public class Profile {
+    public enum Kind {
+        SAVE,
+        GLOBAL_SETTINGS
+    }
+
     public static final int NO_INDEX = -1;
 
     /**
@@ -31,6 +38,50 @@ abstract public class Profile {
 
     public byte[] getData() {
         return data;
+    }
+
+    /**
+     * Returns the file contents to write. Pre-2026 profiles keep their raw byte
+     * array; the 2026 CBOR profiles encode their current tree on demand.
+     */
+    public byte[] serialize() {
+        return getData();
+    }
+
+    public ProfileFormat getFormat() {
+        return ProfileFormat.UNKNOWN;
+    }
+
+    public Kind getKind() {
+        return Kind.SAVE;
+    }
+
+    public boolean hasSaveEventFlag() {
+        return true;
+    }
+
+    public int getWeaponCount() {
+        return ProfilePointers.WEAPON_IDS_LENGTH;
+    }
+
+    public int getItemCount() {
+        return ProfilePointers.ITEMS_LENGTH;
+    }
+
+    public int getWarpCount() {
+        return ProfilePointers.WARP_IDS_LENGTH;
+    }
+
+    public int getEquipmentCount() {
+        return ProfilePointers.EQUIPS_LENGTH;
+    }
+
+    public int getFlagCount() {
+        return ProfilePointers.FLAGS_LENGTH;
+    }
+
+    public int getMapFlagCount() {
+        return ProfilePointers.MAP_FLAGS_LENGTH;
     }
 
     protected abstract Map<String, ProfileField> getFields();

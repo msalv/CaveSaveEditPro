@@ -90,12 +90,24 @@ In the ‘Properties’ window, go to the ‘Local Files’ tab and click ‘Bro
 
 To open a Profile.dat go to *File _→_ Open...* menu.
 
+For the 2026 Cave Story+ update, open the save slot file instead
+(`Profile-StoryMode-<slot>.dat`). `Save.dat` contains global options and unlock
+lists and is edited in its own dialog: use *Tools → Edit Save.dat...* or open
+`Save.dat` through *File → Open...*. The dialog has its own *File* menu with
+Open, Save, Save As and Close. The 2026 binary `Profile.dat` and compact
+`Profile-*.dat` files are detected and refused to protect them from corruption;
+see `KAGE.md` for the format notes.
+
+A Cave Story (freeware) or Cave Story+ (2011) `Profile.dat` is still detected
+automatically by its structure.
+
 ### 2. Load Game Resources (optional)
 Also you can load resources in order to see game sprites and maps.
 
 Select one of these files according to your version of the game:
 - Cave Story (freeware) — `Doukutsu.exe`
-- Cave Story+ — `stage.tbl`
+- Cave Story+ (2011) — `stage.tbl`
+- Cave Story+ (2026) — `CaveStory+.exe` or `data/Setting.json`
 - NXEngine/NXEngine-evo — `stage.dat`
 - Doukutsu-rs/CSE2E — `mrmap.bin`
 

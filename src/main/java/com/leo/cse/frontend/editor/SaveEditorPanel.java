@@ -278,6 +278,10 @@ public class SaveEditorPanel extends ValidateRootPanel implements
                 controller.showNikuEditorDialog(parentFrame, this);
                 break;
 
+            case Ids.OPTION_TOOLS_SAVE_DATA:
+                controller.showSaveDataDialog(parentFrame, this, null);
+                break;
+
             case Ids.OPTION_TOOLS_SAVE_POINTS:
                 controller.selectSavePoint();
                 break;

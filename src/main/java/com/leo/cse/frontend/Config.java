@@ -19,6 +19,7 @@ public class Config {
 	public static final String KEY_LAST_MCI_FILE = "last_defines";
 	public static final String KEY_LAST_MOD = "last_mod";
 	public static final String KEY_LAST_NIKU = "last_niku";
+	public static final String KEY_LAST_SAVE_DATA = "last_save_data";
 
 	// Appearance
 	public static final String KEY_HIDE_UNDEFINED_FLAGS = "hide_undefined_flags";
@@ -70,6 +71,12 @@ public class Config {
 	public static void set(String key, String value) {
 		config.setProperty(key, value);
 		commit();
+	}
+
+	public static void remove(String key) {
+		if (config.remove(key) != null) {
+			commit();
+		}
 	}
 
 	public static boolean getBoolean(String key, boolean def) {

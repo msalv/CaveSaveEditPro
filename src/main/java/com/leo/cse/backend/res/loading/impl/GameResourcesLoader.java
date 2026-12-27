@@ -113,7 +113,7 @@ abstract public class GameResourcesLoader {
 
     protected abstract void loadStrings();
 
-    protected abstract void fillMapdata();
+    protected abstract void fillMapdata() throws IOException;
 
     protected abstract void initStartPoint();
 

@@ -99,6 +99,9 @@ public class MapInfo {
 			return 0;
 		}
 		try {
+			if (tileNum < 0 || tileNum >= pxaData.length) {
+				return 0;
+			}
 			return pxaData[tileNum] & 0xFF;
 		} catch (Exception e) {
 			AppLogger.error(String.format("Could not get tile %d in PXA (length is %d)", tileNum, pxaData.length), e);
@@ -256,6 +259,16 @@ public class MapInfo {
 	}
 
 	/**
+	 * Checks whether the map has a background to draw. Scroll types 3 and 4
+	 * are treated as maps without a background.
+	 *
+	 * @return <code>true</code> if the map has a background
+	 */
+	public boolean hasBackground() {
+		return scrollType != 3 && scrollType != 4;
+	}
+
+	/**
 	 * Gets the map's 1st NPC sheet.
 	 *
 	 * @return 1st NPC sheet
@@ -304,8 +317,8 @@ public class MapInfo {
 	public static boolean hasMissingAssets(MapInfo mapInfo, GameResources resources, boolean shouldLoadNpc) {
 		if (mapInfo.map == null) return true;
 		if (resources.getImage(mapInfo.tileset) == null) return true;
-		if (resources.getImage(mapInfo.bgImage) == null) return true;
-		if (shouldLoadNpc) {
+		if (mapInfo.hasBackground() && resources.getImage(mapInfo.bgImage) == null) return true;
+		if (shouldLoadNpc && resources.supportsNpcSprites()) {
 			if (resources.getImage(mapInfo.npcSheet1) == null) return true;
 			if (resources.getImage(mapInfo.npcSheet2) == null) return true;
 			return mapInfo.pxeList == null;
@@ -336,10 +349,10 @@ public class MapInfo {
 		final boolean[] assetStat = new boolean[] {
 				mapInfo.map == null,
 				resources.getImage(mapInfo.tileset) == null,
-				resources.getImage(mapInfo.bgImage) == null,
-				shouldLoadNpc && resources.getImage(mapInfo.npcSheet1) == null,
-				shouldLoadNpc && resources.getImage(mapInfo.npcSheet2) == null,
-				shouldLoadNpc && mapInfo.pxeList == null
+				mapInfo.hasBackground() && resources.getImage(mapInfo.bgImage) == null,
+				shouldLoadNpc && resources.supportsNpcSprites() && resources.getImage(mapInfo.npcSheet1) == null,
+				shouldLoadNpc && resources.supportsNpcSprites() && resources.getImage(mapInfo.npcSheet2) == null,
+				shouldLoadNpc && resources.supportsNpcSprites() && mapInfo.pxeList == null
 		};
 
 		final StringBuilder stringBuilder = new StringBuilder();

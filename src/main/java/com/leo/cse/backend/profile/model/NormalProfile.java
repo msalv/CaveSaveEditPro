@@ -2,6 +2,7 @@ package com.leo.cse.backend.profile.model;
 
 import com.leo.cse.backend.BytesReaderWriter;
 import com.leo.cse.backend.profile.ProfileFields;
+import com.leo.cse.backend.profile.ProfileFormat;
 import com.leo.cse.backend.profile.ProfilePointers;
 import com.leo.cse.backend.profile.exceptions.ProfileFieldException;
 import com.leo.cse.backend.profile.fields.BooleanArrayField;
@@ -46,6 +47,11 @@ public class NormalProfile extends Profile {
     @Override
     public Map<String, ProfileField> getFields() {
         return fields;
+    }
+
+    @Override
+    public ProfileFormat getFormat() {
+        return ProfileFormat.FREEWARE;
     }
 
     /**

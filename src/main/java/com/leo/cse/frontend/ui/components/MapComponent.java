@@ -343,8 +343,7 @@ public class MapComponent extends JComponent {
     }
 
     private void drawMapBackground(Graphics g, GameResources resources, MapInfo mapInfo) {
-        final int scrollType = mapInfo.getScrollType();
-        if (scrollType == 3 || scrollType == 4) {
+        if (!mapInfo.hasBackground()) {
             return;
         }
 

@@ -73,7 +73,11 @@ public class MainFrame extends JFrame implements ProfileStateChangeListener {
             if (path == null || path.length() == 0) {
                 this.setTitle(String.format("%s - UNSAVED*", WINDOW_TITLE));
             } else {
-                this.setTitle(String.format("%s - %s%s", WINDOW_TITLE, path, profileManager.isModified() ? "*" : ""));
+                this.setTitle(String.format("%s - %s [%s]%s",
+                        WINDOW_TITLE,
+                        path,
+                        profileManager.getCurrentFormat().getDisplayName(),
+                        profileManager.isModified() ? "*" : ""));
             }
         } else {
             this.setTitle(WINDOW_TITLE);

@@ -10,6 +10,7 @@ import com.leo.cse.backend.exe.GameResourcesLoadingPayload;
 import com.leo.cse.backend.res.GameResources;
 import com.leo.cse.backend.res.loading.impl.ExeResourcesLoader;
 import com.leo.cse.backend.res.loading.impl.GameResourcesLoader;
+import com.leo.cse.backend.res.loading.impl.KageResourcesLoader;
 import com.leo.cse.backend.res.loading.impl.PlusResourcesLoader;
 import com.leo.cse.frontend.Config;
 
@@ -38,11 +39,20 @@ public class LoadResourcesTask extends AsyncTask<GameResourcesLoadingPayload, Ga
 
         final GameResourcesLoader loader;
         if (isExeFile(data)) {
-            loader = new ExeResourcesLoader(file, data, encoding, shouldLoadNpcs);
+            if (KageResourcesLoader.isKageExecutable(file)) {
+                loader = new KageResourcesLoader(file, data, encoding, shouldLoadNpcs);
+            } else {
+                loader = new ExeResourcesLoader(file, data, encoding, shouldLoadNpcs);
+            }
         } else if (isMoustacheFile(data)) {
             loader = new MRMapResourcesLoader(file, data, encoding, shouldLoadNpcs);
         } else if (isNXEngineFile(data)) {
             loader = new NXResourcesLoader(file, data, encoding, shouldLoadNpcs);
+        } else if (isPlusStageTableFile(data)) {
+            loader = new PlusResourcesLoader(file, data, encoding, shouldLoadNpcs);
+        } else if (KageResourcesLoader.isKageDataFile(file)) {
+            // Setting.json, a Stage file, etc. from a 2026 data directory.
+            loader = new KageResourcesLoader(file, data, encoding, shouldLoadNpcs);
         } else {
             loader = new PlusResourcesLoader(file, data, encoding, shouldLoadNpcs);
         }
@@ -63,6 +73,10 @@ public class LoadResourcesTask extends AsyncTask<GameResourcesLoadingPayload, Ga
     private boolean isNXEngineFile(byte[] data) {
         final int count = data[0];
         return data.length == count * 0x49 + 1;
+    }
+
+    private boolean isPlusStageTableFile(byte[] data) {
+        return data.length > 0 && data.length % 229 == 0;
     }
 
     @Override

@@ -177,6 +177,14 @@ abstract public class GameResources {
         return exeStrings.getOrDefault(pointer, "");
     }
 
+    public boolean supportsNpcSprites() {
+        return true;
+    }
+
+    public File getGameRoot() {
+        return null;
+    }
+
     public String getHeader() {
         return getExeString(ExePointers.PROFILE_HEADER_PTR);
     }
@@ -289,8 +297,10 @@ abstract public class GameResources {
             return cached;
         }
 
-        final BufferedImage image = getImage(getArmsImageFile())
-                .getSubimage(i * size, y, size, size);
+        final BufferedImage image = subimage(getArmsImageFile(), i * size, y, size, size);
+        if (image == null) {
+            return null;
+        }
 
         weaponImagesCache.put(key, image);
 
@@ -306,8 +316,10 @@ abstract public class GameResources {
         final int sourceX = (i % 8) * 64;
         final int sourceY = (i / 8) * 32;
 
-        final BufferedImage image = getImage(getItemImageFile())
-                .getSubimage(sourceX, sourceY, 64, 32);
+        final BufferedImage image = subimage(getItemImageFile(), sourceX, sourceY, 64, 32);
+        if (image == null) {
+            return null;
+        }
 
         itemImagesCache.put(i, image);
 
@@ -320,8 +332,10 @@ abstract public class GameResources {
             return cached;
         }
 
-        final BufferedImage image = getImage(getStageImageFile())
-                .getSubimage(64 * i, 0, 64, 32);
+        final BufferedImage image = subimage(getStageImageFile(), 64 * i, 0, 64, 32);
+        if (image == null) {
+            return null;
+        }
 
         warpSlotImagesCache.put(i, image);
 
@@ -334,8 +348,10 @@ abstract public class GameResources {
             return cached;
         }
 
-        final BufferedImage image = getImage(getMyCharFile())
-                .getSubimage(bounds.x, bounds.y, bounds.width, bounds.height);
+        final BufferedImage image = subimage(getMyCharFile(), bounds.x, bounds.y, bounds.width, bounds.height);
+        if (image == null) {
+            return null;
+        }
 
         characterImagesCache.put(bounds, image);
 
@@ -348,12 +364,27 @@ abstract public class GameResources {
             return cached;
         }
 
-        final BufferedImage image = getImage(getNpcReguFile())
-                .getSubimage(bounds.x, bounds.y, bounds.width, bounds.height);
+        final BufferedImage image = subimage(getNpcReguFile(), bounds.x, bounds.y, bounds.width, bounds.height);
+        if (image == null) {
+            return null;
+        }
 
         npcReguImagesCache.put(bounds, image);
 
         return image;
+    }
+
+    /**
+     * Returns a subimage, or null when the source image is missing (some
+     * graphics are optional in the 2026 layout) or the rectangle is outside it.
+     */
+    private BufferedImage subimage(File sourceFile, int x, int y, int width, int height) {
+        final BufferedImage source = getImage(sourceFile);
+        if (source == null || width <= 0 || height <= 0 || x < 0 || y < 0
+                || x + width > source.getWidth() || y + height > source.getHeight()) {
+            return null;
+        }
+        return source.getSubimage(x, y, width, height);
     }
 
     public StartPoint getStartPoint() {
@@ -366,8 +397,10 @@ abstract public class GameResources {
             return cached;
         }
 
-        final BufferedImage image = getImage(getTextBoxFile())
-                .getSubimage(bounds.x, bounds.y, bounds.width, bounds.height);
+        final BufferedImage image = subimage(getTextBoxFile(), bounds.x, bounds.y, bounds.width, bounds.height);
+        if (image == null) {
+            return null;
+        }
 
         hudImagesCache.put(bounds, image);
 
